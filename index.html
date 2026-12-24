@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BBA DBE Secret Santa</title>
+<meta name="claude:search" content="A Christmas prank website styled as a Secret Santa. Tap to open a gift and get a random joke, fake award or silly mini-game, then share it. Festive crimson and green design, student-made parody.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,700;9..144,900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#B5121B;--green:#174D35;--bg:#FAF8F3;--ink:#171717;--gold:#D8AD58}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 50% 0,#fff,var(--bg) 60%);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+h1,h2,.big{font-family:Fraunces,Georgia,serif;line-height:1.1}
+[hidden]{display:none!important}
+main{max-width:460px;margin:0 auto;padding:18px 18px 40px;text-align:center;position:relative;z-index:1}
+.btn{font:700 16px "DM Sans",system-ui,sans-serif;border:0;border-radius:99px;padding:14px 22px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 5px 0 #7c0c12;margin:6px 4px;text-decoration:none;display:inline-block;touch-action:manipulation}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #7c0c12}.btn:disabled{opacity:.55}
+.btn.alt{background:var(--green);box-shadow:0 5px 0 #0c2b1d}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 0 0 1.5px #ddd4c3}
+.wide{display:block;width:100%;margin:12px 0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#lights{display:flex;justify-content:space-around;border-top:2px solid var(--green);position:relative;z-index:1}
+#lights i{width:9px;height:13px;border-radius:50%;background:var(--red);animation:blink 1.4s infinite}
+#lights i:nth-child(3n){background:var(--gold);animation-delay:.4s}#lights i:nth-child(3n+1){background:var(--green);animation-delay:.8s}
+@keyframes blink{50%{opacity:.3}}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#snow i{position:absolute;top:-20px;color:#b9cbd6;font-style:normal;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh) rotate(360deg)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+.kicker{font-weight:700;letter-spacing:.18em;font-size:12px;color:var(--green);margin:10px 0 14px}
+h1{font-size:clamp(36px,11vw,52px);font-weight:900;color:var(--red);text-wrap:balance}
+.sub{margin:14px auto;max-width:36ch}
+#box{width:170px;height:170px;margin:34px auto 20px;position:relative;animation:bob 2.2s ease-in-out infinite;cursor:pointer;border:0;background:none;display:block}
+#box span{position:absolute;display:block}
+.base{left:12px;right:12px;bottom:0;height:112px;background:linear-gradient(90deg,#8f0e15,var(--red) 40%);border-radius:6px 6px 14px 14px;box-shadow:0 18px 30px #0002}
+.lid{left:0;right:0;top:30px;height:36px;background:#cc1a24;border-radius:8px;z-index:2;transition:transform .5s}
+.base::after,.lid::after{content:"";position:absolute;left:50%;width:26px;margin-left:-13px;top:0;bottom:0;background:var(--gold)}
+.bow{top:0;left:50%;width:84px;height:34px;margin-left:-42px;z-index:3;transition:transform .5s}
+.bow::before,.bow::after{content:"";position:absolute;width:30px;height:18px;border:9px solid var(--gold);border-radius:50% 50% 0 50%;top:0;left:0}
+.bow::after{left:auto;right:0;transform:scaleX(-1)}
+@keyframes bob{50%{transform:translateY(-9px) rotate(2deg)}}
+#box.opening{animation:shake .12s 5}
+#box.opening .lid,#box.opening .bow{transform:translateY(-90px) rotate(-18deg);transition-delay:.45s}
+@keyframes shake{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+#open{width:100%;font-size:21px;padding:19px;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{scale:1.03}}
+input#name{font:16px "DM Sans",sans-serif;border:1.5px solid #ddd4c3;border-radius:12px;padding:11px 14px;width:100%;text-align:center;background:#fff;margin:4px 0 8px}
+#cd{display:flex;justify-content:center;gap:8px;margin:22px 0}
+#cd span{background:var(--green);color:#fff;border-radius:12px;padding:8px 0;width:64px;font-size:11px;text-transform:uppercase}
+#cd b{display:block;font:700 24px Fraunces,serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.fine{font-size:12px;color:#6d685f;margin-top:10px}
+#loading{padding-top:28vh}#loading .spin{font-size:80px;animation:bob 1s infinite}
+#msg{font:700 24px Fraunces,serif;margin:20px 0;min-height:62px}
+.prog{height:12px;background:#eae3d4;border-radius:9px;overflow:hidden;margin:10px 0}.prog u{display:block;height:100%;width:0;background:var(--green);transition:width .15s}
+.head{font-weight:700;letter-spacing:.12em;font-size:13px;color:var(--green)}
+.card{background:#fff;border:2px solid var(--gold);outline:6px solid #fff;border-radius:22px;padding:24px 18px;margin:16px 0;box-shadow:0 18px 40px #0000001a;overflow-wrap:anywhere}
+.card h2{font-size:30px;margin:8px 0;text-wrap:balance}.card .desc{font-size:17px}.emoji{font-size:76px;line-height:1.2;animation:bob 2.4s infinite}
+.card small{display:block;color:#6d685f}
+.pop{animation:pop .5s}.flip{animation:flip .7s}.rise{animation:rise .6s}.spin{animation:spin .7s}.stamp{animation:stamp .45s}.shake{animation:shake .15s 5}.slide{animation:slide .5s}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.05)}}@keyframes flip{0%{transform:perspective(700px) rotateY(90deg)}}@keyframes rise{0%{transform:translateY(60px);opacity:0}}@keyframes spin{0%{transform:rotate(-200deg) scale(.3)}}@keyframes stamp{0%{transform:scale(1.6);opacity:0}}@keyframes slide{0%{transform:translateX(-110%)}}
+.rows{margin:14px 0;text-align:left}.rows div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #d8d0bf;padding:7px 0}.rows dd{font-weight:700;text-align:right}
+.fake{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;color:var(--red);border:2px solid var(--red);padding:2px 8px;border-radius:6px;transform:rotate(-4deg)}
+.letter{text-align:left;font-family:Georgia,serif}.letter .emoji{text-align:center}.sign{margin-top:8px;font-style:italic}
+.cert{border:4px double var(--gold);padding:18px 10px;background:#fffdf6}.cert .to{margin:4px 0 8px}.seal{width:54px;height:54px;border-radius:50%;background:var(--gold);color:#fff;font-size:28px;line-height:54px;margin:12px auto 0}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:10px}.bar i{width:100%;height:10px;background:#eee7d8;border-radius:9px}.bar u{display:block;height:100%;background:var(--red);border-radius:9px;animation:grow 1s}@keyframes grow{from{width:0}}
+.track{list-style:none;display:flex;margin-top:14px;font-size:12px}.track li{flex:1;border-top:5px solid #ddd;padding-top:6px}.track li.on{border-color:var(--green);font-weight:700}
+.f-ad{background:var(--ink);color:#fff}.f-ad small{color:var(--gold);letter-spacing:.1em}.price{font:900 34px Fraunces,serif;color:var(--gold);margin:12px}
+.f-roast,.f-won{background:var(--red);color:#fff}.card.f-roast small,.card.f-won small{color:#ffd9a0}.f-roast .desc{font-size:22px}
+.post{display:flex;gap:10px;text-align:left;align-items:center}.av{font-size:34px}.react{margin-top:10px;font-size:13px}
+.wave{display:flex;align-items:center;gap:3px;justify-content:center;background:#eaf3ee;border-radius:99px;padding:12px;margin:10px 0}.wave i{width:4px;height:24px;background:var(--green);border-radius:4px;animation:wv .8s infinite}@keyframes wv{50%{height:7px}}
+.balls{display:flex;justify-content:center;gap:8px;margin:14px}.balls b{width:46px;height:46px;border-radius:50%;background:var(--gold);line-height:46px;animation:pop .5s backwards}
+.twist{font-size:21px;animation:rise .6s 1.4s backwards}
+#game{margin-top:14px}#game p{margin:8px 0;min-height:24px}.big{font-size:28px;font-weight:700}
+.scratch{position:relative;width:260px;height:120px;margin:auto}.scratch span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;font:900 40px Fraunces,serif;border:2px dashed var(--gold);user-select:none}.scratch span small{font:13px "DM Sans",sans-serif}.scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:8px}
+.wheel{width:200px;height:200px;border-radius:50%;margin:0 auto 12px;position:relative;background:conic-gradient(var(--red) 0 60deg,var(--green) 0 120deg,var(--gold) 0 180deg,var(--red) 0 240deg,var(--green) 0 300deg,var(--gold) 0);transition:transform 3s cubic-bezier(.15,.7,.1,1)}
+.wheel b{position:absolute;left:50%;top:50%;width:70px;margin:-10px 0 0 -35px;color:#fff;font-size:12px;line-height:20px}
+.arena{position:relative;height:190px;background:#f4efe3;border-radius:14px;overflow:hidden;touch-action:manipulation}.arena.tall{height:280px}.run{position:absolute;left:28%;top:35%;transition:.12s}
+.drop{position:absolute;top:-50px;font-size:34px;background:none;border:0;animation:drop 2.4s linear forwards;touch-action:none}@keyframes drop{to{top:110%}}
+.cap{display:flex;gap:12px;align-items:center;border:1.5px solid #ddd4c3;border-radius:10px;padding:16px;text-align:left}.cap input{width:26px;height:26px;flex:none}
+.nest,.three button,.grid button{background:none;border:0;cursor:pointer;color:var(--ink)}.three button{font-size:58px;padding:0 8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid button{font-size:34px;background:#f4efe3;border-radius:10px;padding:10px}
+.list{list-style:none}input[type=range]{width:100%;accent-color:var(--red)}
+.pin{color:var(--ink)}
+#rate button{font-size:30px;background:none;border:0;cursor:pointer;filter:grayscale(1);opacity:.45;padding:4px 6px}#rate button.sel{filter:none;opacity:1}
+#roast,#verdict,#note{min-height:22px;margin:6px 0;font-weight:500}
+textarea{width:100%;font-size:14px;margin-top:6px}
+#modal{position:fixed;inset:0;background:#000d;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;padding:16px}#shot{max-height:72vh;max-width:100%;border-radius:12px}
+footer{font-size:13px;color:#6d685f;margin-top:28px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="lights" aria-hidden="true"></div>
+<div id="snow" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main>
+<section id="home">
+<p class="kicker">BBA DBE × SECRET SANTA</p>
+<h1>YOUR SECRET SANTA HAS ARRIVED.</h1>
+<p class="sub">Someone from BBA DBE has secretly arranged a very special gift for you. Don't ask who. Just trust the process.</p>
+<div id="box" aria-hidden="true" onclick="document.getElementById('open').click()"><span class="bow"></span><span class="lid"></span><span class="base"></span></div>
+<p style="margin-bottom:10px"><b>Your gift is waiting. Are you ready?</b></p>
+<input id="name" maxlength="24" placeholder="Your name (optional)" aria-label="Your name (optional)">
+<button class="btn" id="open">🎁 OPEN YOUR GIFT</button>
+<div id="cd"></div>
+<p class="fine">Terms &amp; Conditions: We are not responsible for emotional damage.</p>
+</section>
+<section id="loading" hidden aria-live="polite">
+<div class="spin">🎁</div><p id="msg"></p><div class="prog"><u id="prog"></u></div>
+</section>
+<section id="result" hidden>
+<p class="head">🎁 YOUR SECRET SANTA GIFT</p>
+<div class="card" id="card"><small id="cat"></small><div id="inner"></div></div>
+<p><i>"Santa really thought you deserved this."</i></p>
+<button class="btn wide" id="again">OPEN ANOTHER GIFT</button>
+<button class="btn alt wide" id="share">SHARE MY DISAPPOINTMENT</button>
+<button class="btn ghost" id="save">📸 Story image</button>
+<a class="btn ghost" id="wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+<button class="btn ghost" id="friend">💌 Send to a friend</button>
+<p id="note" aria-live="polite"></p>
+<p style="margin-top:14px"><b>How badly did Santa troll you?</b></p>
+<div id="rate"><button aria-label="1 of 5">💀</button><button aria-label="2 of 5">💀</button><button aria-label="3 of 5">💀</button><button aria-label="4 of 5">💀</button><button aria-label="5 of 5">💀</button></div>
+<p id="verdict" aria-live="polite"></p>
+<button class="btn ghost" id="roastbtn">🌶️ Random Santa roast</button>
+<p id="roast" aria-live="polite"></p>
+<p class="fine" id="count"></p>
+<button class="btn ghost" id="back">← BACK TO CHRISTMAS</button>
+</section>
+<footer>Made with questionable intentions by BBA DBE 🎄<br><small>Unofficial student parody. Every offer, award and balance here is fake.</small></footer>
+</main>
+<div id="modal" hidden><img id="shot" alt="Your gift as a story image"><p>Press and hold the image to save it.</p><button class="btn" id="close">Close</button></div>
+<script>
+window.SITE_URL = location.origin + location.pathname;
+const CATS={A:"Academic Disaster",B:"DBE Roast",C:"Fake Luxury",D:"Next Year Delivery",E:"Empty Gift",F:"Placement Cell of Doom",G:"Startup Chaos",H:"Meme Gift",I:"Interactive Gift",J:"Personality Report",K:"Fake Award",L:"Secret Santa Chaos"};
+const RAW={
+A:`⏰|Expired Extension|One free assignment extension. Valid until yesterday.
+📚|The Infinite Backlog|A lifetime supply of unfinished assignments. Auto-refills every Monday.
+👥|Another Group Project|Congratulations! You have been selected for another group project.
+🎅|GPA Under Review|Your GPA has been sent to Santa. He is disappointed.
+🙅|Rejected Attendance|One free attendance. Unfortunately, the professor rejected it.
+📄|300 Pages of Nothing|A PDF containing 300 pages of absolutely nothing. It's all in the syllabus.
+❓|Surprise Quiz Unlocked|Congratulations! You have unlocked a surprise quiz. It started 4 minutes ago.
+📆|Prep Postponed|Your exam preparation has been postponed to next semester.
+🌙|Night of Studying|One free night of studying. Sleep not included.
+🕵️|Answer Sheet Forwarded|Your answer sheet has been forwarded to the FBI. They have questions too.
+⏩|2x Speed Scholar|You watched the whole week's lectures at 2x. You retained 0.5x.
+📸|Proctor's Favourite|The proctoring software flagged you for looking confused. Correctly.
+💬|Great Insights!|Your forum reply "Great post, very insightful!" has been peer reviewed. By nobody.
+🕛|11:59 PM Club|Lifetime membership. Upload speed sold separately.
+🔌|Power Cut Premium|A power cut, delivered exactly 3 minutes into your proctored exam.
+🗂️|final_v7_REAL.docx|You submitted final_v6 by mistake. Santa saw. Santa said nothing.
+🔁|Video Unwatched|You reached 99% of the lecture. The portal says 0%.
+🧮|Negative Marking|A premium hamper of negative marks, beautifully wrapped.
+📖|Syllabus Expansion Pack|Three new modules, added the night before the exam.
+🤖|Plagiarism Report|Your original thought was flagged as 98% similar to someone else's.`,
+B:`🌅|Tomorrow Subscription|The ability to say "I'll start tomorrow" for another full year.
+🏅|Pro Procrastinator|Congratulations! You are now officially a professional. It's your only certification.
+🗂️|47 Tabs Open|Your brain has 47 tabs open. All of them are unresponsive.
+👛|Wallet Veto|Your startup idea has been rejected by your own wallet.
+🦚|Confidence Without Prep|You have received unlimited confidence with zero preparation.
+🔍|LinkedIn Investigation|Santa checked your LinkedIn. Even he couldn't find your achievements.
+🏖️|Productivity Holiday|Your productivity has been classified as a national holiday.
+📞|One Quick Question|Another "quick question" that becomes a 2-hour meeting.
+🔋|2% Survivor|You have unlocked the ability to survive on 2% battery.
+🚪|Attention Has Left|Your attention span has left the meeting.
+🔇|Unmute Champion|You delivered a brilliant point for 90 seconds. On mute.
+👻|Camera Off Legend|Nobody has seen your face since orientation. Some think you're a bot.
+🗣️|Synergy Overdose|You said "leveraging the ecosystem" and even you don't know what you meant.
+🎨|Canva Entrepreneur|You've designed 6 logos for a company that sells nothing.
+📌|Pinned and Ignored|You asked the group what's due. It was pinned. In bold. Twice.
+🧃|Disruptor of Naps|The only thing you've disrupted this year is your sleep cycle.
+🎧|Podcast Founder Mindset|You've finished 200 hours of founder podcasts and 0 customer calls.
+🫡|"Noted" Specialist|You replied "noted 👍" and noted absolutely nothing.
+🧠|Framework Collector|You can draw a 2x2 matrix for anything except your own life.
+🪫|Motivation: Trial Ended|Your motivation expired in Week 2. Please renew.`,
+C:`✈️|Private Jet|One private jet. Made of cardboard. Do not board in rain.
+🏎️|Brand-New Lamborghini|Hot Wheels edition. Mileage: excellent.
+🏝️|Private Island|Located conveniently in your imagination.
+⌚|Luxury Watch|A very fancy watch. Your phone already has a clock.
+💻|Premium Laptop|Wallpaper included. Laptop not included.
+🏜️|Dubai Vacation|Seven nights, all on street view.
+🪞|Personal Assistant|Your own reflection. Works only when you do.
+💵|A Million Dollars|In board game money. Very spendable at home.
+🏙️|Luxury Penthouse|In a block game. Watch out for creepers.
+🐎|Italian Sports Car|Available for purchase after your first salary. And your next 40.
+🛥️|Superyacht|Bathtub compatible. Captain is a rubber duck.
+💎|Diamond Necklace|Pure ice. Please wear quickly.
+👜|Designer Bag|The paper bag the designer bag came in.
+🚁|Helicopter Ride|You may spin in your chair while making the noise.
+🛋️|First Class Seat|The sofa. You were already on it.
+🍾|Champagne Experience|Soda in a tall glass, served with attitude.
+🏰|Royal Castle|Bouncy. Deflates at 6 PM.
+📱|Flagship Phone|The box only. Smells expensive.
+🎹|Grand Piano|A ringtone of one.
+🥇|Gold Bar|Chocolate. Already melting. Already bitten.`,
+D:`📦|365-Day Delivery|Your gift will arrive in 365 days. Please remain patient.
+🚗|Stuck in Traffic|Your gift is currently at Silk Board. Pray for it.
+🗓️|Rescheduled to 2028|Santa has moved your delivery. He did not ask you.
+🎓|After Your MBA|Estimated delivery: after an MBA you haven't applied to.
+📝|Planning Phase|Your gift is still being planned. There's a mind map.
+🐣|Under Incubation|Your gift is in a startup incubator. It now has a pitch deck.
+✅|Assignments First|Your gift arrives when you finish your assignments. So, never.
+💸|Budget Constraints|Delivery postponed. Santa's runway is 2 weeks.
+👩‍🏫|Faculty Review|Your gift is being reviewed. Expect comments, not the gift.
+🏏|World Cup Clause|Your gift arrives the next time India wins the World Cup again.
+🐌|Snail Express|Your courier is a snail. He is on lunch.
+🛂|Customs Hold|Your joy has been held at customs for inspection.
+🔐|OTP Pending|Delivery agent needs an OTP. You will receive it in 2031.
+🚧|Road Under Construction|Your gift is waiting for the metro line to finish.
+📮|Wrong Hostel|Delivered to someone more deserving. They loved it.
+⌛|Loading Since Diwali|Your parcel has said "out for delivery" since November.
+🧓|Retirement Present|Scheduled for your retirement party. Try to have one.
+🌌|Light Years Away|Your gift was sent from a nearby galaxy. Bandwidth was limited.
+🤝|"Circle Back"|Santa will circle back on your gift next quarter.
+🕰️|Soon™|Your gift is coming soon. Legally, "soon" means nothing.`,
+E:`🫥|Absolutely Nothing|Congratulations! You received absolutely nothing.
+🔎|Invisible Lamborghini|Look closely. Closer. No.
+🌬️|Box of Fresh Air|Sourced from outside Bengaluru, allegedly.
+😞|Disappointment Plus|A lifetime subscription. No cancel button.
+🫂|The Real Gift|It's the friends we made along the way. They didn't get you anything either.
+🪙|₹0 Cash|You received zero rupees. Please spend wisely.
+🫧|Premium Oxygen|One premium package. You've been using the free tier.
+📦|Invisible Box|The gift is inside the box. The box is invisible.
+🏆|Nothing Unlocked|Achievement unlocked: nothing.
+🤫|Moment of Silence|For your weekend plans. Please observe.
+🕳️|A Hole|A small, high quality hole. Put your expectations in it.
+📭|Empty Inbox|Not even spam wants you today.
+🫙|Jar of Vibes|Vibes sold out. Jar only.
+⬜|Blank Page|Like your notes, but more honest.
+🎁|Just the Ribbon|The gift was extra. You got the ribbon.
+🔕|Silent Notification|Your phone buzzed. It did not. You imagined it.
+🌫️|Fog|One handful of premium fog. Already gone.
+0️⃣|The Number Zero|Invented in India, gifted to you.
+🧊|Former Ice Sculpture|It was beautiful. You opened this late.
+💭|A Nice Thought|Santa thought about getting you something. Briefly.`,
+F:`📉|Shortlisted!|Congratulations! You have been shortlisted for unemployment.
+💼|Dream Package|Your CTC is 3 LPA. The "A" stands for "almost".
+🆓|Unpaid Internship|Paid in exposure, experience and one branded pen.
+📵|HR Will Revert|HR says they'll get back to you. They won't.
+📅|Monday 8 AM Meeting|Mandatory. Camera on. No agenda.
+🔥|Burnout Experience|One free corporate burnout, no experience required.
+📊|PowerPoint Specialist|You will now align boxes for a living.
+🕳️|Appraisal Postponed|Indefinitely. Your manager calls it "a journey".
+👔|Chief Procrastination Officer|You've been promoted. Effective eventually.
+🧮|Broken Spreadsheet|An Excel sheet with 47 broken formulas and one #REF! with your name.
+🔁|Fifth Interview Round|To assess your culture fit for the previous four rounds.
+🧓|Entry Level Role|Requires 5 years' experience and you must be 19.
+🍕|Pizza Instead of Raise|One slice. Performance linked.
+📨|Auto-Rejection|Arrived 4 seconds after you applied. New personal best.
+🎭|"We're a Family"|And you're the one doing the dishes.
+📌|Deck by EOD|Sent at 6:45 PM. EOD is 7.
+🪑|Hot Desk|No desk. Just hot.
+🤝|Referral|Your contact replied "sure bro". That was March.
+📎|Intern of Everything|Social media, sales, design, chai. Stipend: vibes.
+🧾|Offer Revoked|Congrats and sorry, in the same email.`,
+G:`🪙|Seed Round Closed|Congratulations! You have raised ₹0 in funding.
+🥟|Valuation: One Samosa|Pre-money. Chutney dilutes you further.
+👻|Co-founder Ghosted|Last seen typing. Took the domain password.
+💡|1000 Ideas|And zero execution. A personal record.
+🛝|87-Slide Pitch Deck|The investors have left. So has the Wi-Fi.
+🦄|Imaginary Unicorn|You're a unicorn. Unfortunately, the made-up kind.
+🤷|Business Model|"We'll figure it out later." Investors love the honesty. They don't.
+🔥|CAC Attack|Your acquisition cost is higher than your revenue. Higher than your rent too.
+😴|Dream Profitability|Your startup achieved it. Then your alarm rang.
+🦈|Tank Rejection|One free "I'm out" from every shark, in surround sound.
+🔄|Pivot #9|From AI for farmers to AI for AI.
+👩|Your Only User|It's your mom. She has churned.
+📈|Hockey Stick|You drew the graph. The line ignored you.
+🧾|Cap Table Chaos|You gave 20% to the guy who suggested the name.
+🚀|Stealth Mode|So stealthy that even the product doesn't know it exists.
+🛠️|MVP|Minimum. Very minimum. Not viable. Barely a product.
+🤖|Added "AI"|Valuation doubled. Twice of zero is a proud zero.
+🧢|Founder Hoodie|The only asset on your balance sheet.
+📣|Waitlist of 3|You, your alt account and a bot.
+🏦|Friends and Family Round|Both said "let's see".`,
+H:`🔥|This Is Fine|A certified "this is fine" moment. Room temperature rising.
+🥔|Emotional Support Potato|Doesn't judge. Doesn't help. Just potato.
+💃|Dancing Potato|Your only loyal employee.
+🐧|Confused Penguin Wisdom|"Waddle first. Understand never." — a penguin
+🧠|Single Brain Cell|Please share it with your group.
+🤗|Imaginary Hug|One warm hug from Santa. Void where prohibited.
+🤝|Bro Trust Me|A lifetime supply. No sources will be provided.
+🚶|NPC Mode|You now say "what's the deadline?" on loop.
+🌀|Overthinking Session|Free. Unlimited. Starts at 3 AM.
+📜|Professionally Confused|A certificate. You're not sure what it's for. Correct.
+🐸|Frog of Judgment|He saw your screen time. Ribbit.
+🦆|Debugging Duck|He listened to your problem and quit.
+🐢|Turbo Turtle|Your personal speed coach.
+🫠|Melting Face Pass|Valid for every "can you present now?"
+🦝|Raccoon Life Coach|Advice: eat snacks at midnight and fear nothing.
+🗿|Stone Face|Your official reaction to results day.
+🐈|Cat Who Sat on Laptop|He submitted your draft. It scored higher.
+🪨|Pet Rock|More consistent than your study schedule.
+📢|"Sir Is This Important?"|One free use. Choose your lecture wisely.
+🧍|Just Standing There|The emote for when your slide won't load.`,
+J:`☕|Aura Report|90% caffeine, 10% panic.
+⏳|Spirit Animal|Your spirit animal is a deadline. It's right behind you.
+🔮|2027 Prediction|Still figuring things out, but with a nicer bag.
+📨|Message From Future You|Your future self has requested an apology.
+🌈|Unlimited Delusion|Unlocked. Use responsibly. You won't.
+🎄|Spirit Buffering|Your Christmas spirit is at 12% and not moving.
+🧪|Brain: Free Trial|Upgrade to Premium to access long-term memory.
+📶|Potential vs Execution|100% potential, 0% execution. Very stable.
+🚧|Work in Progress|Santa thinks you're a work in progress. Mostly work. Little progress.
+🫵|The Reason|You are the reason group projects need peer evaluations.
+🌵|Low Maintenance Cactus|You thrive on neglect, especially your own.
+🦉|Night Owl, No Owl Wisdom|Awake at 3 AM. Learning nothing.
+🎢|Mood Graph|CEO at 9 PM. Potato at 9 AM.
+🧃|Social Battery|Holds charge for exactly one icebreaker.
+🗺️|Life Direction|You're on the scenic route. There is no scenery.
+📣|Loud Planner|You announce plans with great clarity. That's the whole process.
+🕵️|Professional Lurker|Reads every message. Replies to none. Knows everything.
+🧁|Snack-Driven Founder|Your true business model is whatever's in the fridge.
+🎲|Chaos Type|You make decisions by rock paper scissors, against yourself.
+🪞|Main Character|In a show that got cancelled after one episode.`,
+K:`🏃|World's Best Deadline Dodger|For agility never shown in any sport.
+🤯|Certified Overthinker|For analysing "ok." for six hours.
+🤒|Best Excuse Generator 2026|For the Wi-Fi story with a full character arc.
+🌙|Most Likely to Do It Tonight|Tonight has been rescheduled 41 times.
+🛌|Lifetime Procrastination Award|Collect it later. Obviously.
+🎭|Best Supporting Actor|In a group project. Line delivered: "looks good!"
+🪑|CEO of Absolutely Nothing|Revenue flat. Vibes strong.
+⏳|Human Loading Screen|For answering every question with "one sec".
+📱|Best WhatsApp Attendance|Present in every chat. Absent from all work.
+⚡|Master of 11:59|For submitting with 4 seconds to spare and calling it strategy.
+🙋|"I Had the Same Doubt"|For courage in agreeing with other people's questions.
+📸|Screenshot Historian|For keeping receipts nobody requested.
+🧾|Splitwise Ghost|For "I'll pay you back" in 14 languages.
+🖼️|Template Loyalist|For using the same PPT template since school.
+🎤|Longest "Umm"|Recorded during a live presentation.
+🍜|Instant Noodle Laureate|For services to midnight cuisine.
+🔕|Mute Button Ambassador|For silence in the face of "any questions?"
+🧭|Confidently Wrong|For explaining the wrong chapter beautifully.
+🛒|Cart Abandonment Trophy|For 63 items saved and zero bought.
+🐝|Busiest Looking Person|For typing furiously into a blank document.`,
+L:`🚫|Santa Blocked You|Your message shows one grey tick. Forever.
+🦌|Rudolph Resigns|He saw your wishlist and chose himself.
+🧝|Elf on Unpaid Leave|Your elf cited "workplace conditions".
+📜|Off the Nice List|Removed. Not even added to naughty. Just "misc".
+🏃|Attendance Check|Santa saw your attendance and disappeared.
+🎄|DIY Christmas Tree|Some assembly required. 900 needles. No manual.
+🍪|Reindeer Ate It|Your present was delicious, apparently.
+🏚️|Workshop Bankrupt|Santa raised a down round. Elves let go.
+🪨|Coal Subscription|Billed monthly. First month free.
+💔|Emotional Damage|Merry Christmas! Exactly what the T&Cs warned about.
+🧦|One Sock|The other one is next year's gift.
+🛷|Sleigh Rental Fee|You owe Santa for delivery. He accepts UPI.
+🔁|Regifted|This was someone's gift last year. They left the tag on.
+🤫|Secret Santa Leaked|Your Santa revealed themselves to complain about the budget.
+🕯️|Scented Candle|Fragrance: Exam Hall.
+☕|Generic Mug|Says "World's Okayest Classmate".
+🗒️|IOU from Santa|Handwritten. Legally worthless.
+🎅|Santa's Out of Office|Auto-reply: back in January, don't follow up.
+❄️|Single Snowflake|Imported to Bengaluru. Melted on arrival.
+🧣|Itchy Sweater|Two sizes small, with a reindeer that stares.`
+};
+/* special formats: [format, emoji, title, description, extra] */
+const SPECIAL=[
+["bank","🏦","Balance Alert","Santa deposited your Christmas bonus.",[["Opening balance","₹12.40"],["Santa bonus","+ ₹0.00"],["Maggi","- ₹14.00"],["Available","- ₹1.60"]]],
+["bank","💳","Wealth Statement","Your portfolio, fully audited.",[["Stocks","0"],["Crypto","A screenshot"],["Friends owe you","₹300 (never)"],["Net worth","Vibes"]]],
+["bank","🐷","Savings Goal","You are on track for the year 2214.",[["Goal","Goa trip"],["Saved","₹47"],["Needed","₹25,000"],["ETA","189 years"]]],
+["offer","✉️","Offer: Junior Intern to the Intern","Unpaid & Sons Pvt. Ltd. is thrilled-ish to offer {name} the role.",[["Stipend","₹0 + 1 toffee"],["Hours","All of them"],["Joining","Yesterday"]]],
+["offer","✉️","Offer: Chief Chai Officer","Jugaad Global Ventures has selected {name}.",[["CTC","12 cups a day"],["Bonus","Biscuit"],["Location","Near the kettle"]]],
+["offer","✉️","Offer: Vice President of Vibes","Synergy & Sons (not a real company) welcomes {name}.",[["Salary","Exposure"],["Reports to","Everyone"],["Notice period","Eternal"]]],
+["cert","📜","Certificate of Barely Made It","Awarded to {name} for finishing the semester by sheer accident."],
+["cert","📜","Diploma in Last-Minute Studies","Conferred upon {name}, with distinction in panic."],
+["cert","📜","Certificate of Participation","{name} was technically present. That is all we can confirm."],
+["report","🧬","Personality Scan: The Optimist","Subject: {name}",[["Confidence",96],["Preparation",7],["Snack intake",88]]],
+["report","🧬","Personality Scan: The Ghost","Missing person file: {name}",[["Online",100],["Replying",2],["Plans cancelled",91]]],
+["report","🧬","Personality Scan: The Founder","Founder mode analysis for {name}",[["Buzzwords",99],["Product",1],["Hoodie ownership",100]]],
+["predict","🔮","2027: The Planner Era","{name} will buy a planner in January and use exactly three pages."],
+["predict","🔮","2027: Viral Moment","{name} will go viral for unmuting at the worst possible time."],
+["predict","🔮","2027: Glow Up","{name} will fix their sleep schedule. For one (1) Tuesday."],
+["delivery","🚚","Out for Delivery","Your SleighMart parcel is 1 stop away. It has been for 6 hours.",[["Ordered",1],["Packed",1],["Shipped",1],["Delivered",0]]],
+["delivery","📭","Marked Delivered","SleighMart says you received it. You did not. The photo shows a stranger's door.",[["Ordered",1],["Packed",1],["Lost",1],["Apology",0]]],
+["delivery","📦","Huge Box Arrived","SleighMart sent a fridge-sized box. Inside: one paperclip and 40 m of bubble wrap.",[["Ordered",1],["Over-packed",1],["Delivered",1],["Worth it",0]]],
+["ad","🖊️","The Luxury Pen™","Write your name in exams like you know the rest of it. Ink sold separately.","₹49,999"],
+["ad","🧴","Eau de Deadline","A bold fragrance with notes of cold coffee and regret.","₹8,499"],
+["ad","🛏️","The Snooze Throne","Engineered so you miss every 9 AM in supreme comfort.","₹1,20,000"],
+["valuation","📈","Valuation Report: {name} Inc.","Our analysts have reviewed your empire.",[["Revenue","₹0"],["Users","2 (both you)"],["Moat","None"],["Valuation","1 vada pav"]]],
+["valuation","📈","Valuation Report: NapTech","A sleep-first company by {name}.",[["Naps","4 per day"],["Burn","All snacks"],["TAM","Every student"],["Valuation","One pillow"]]],
+["valuation","📈","Valuation Report: ExcuseAI","Founded by {name}. Disrupting accountability.",[["Excuses shipped","10,000"],["Believed","0"],["Runway","Till Friday"],["Valuation","₹5 and a toffee"]]],
+["social","💼","LinkedOut: New Achievement","{name} is humbled and thrilled to announce they woke up before noon.","847 reactions, all sarcastic"],
+["social","💼","LinkedOut: Work Anniversary","Celebrating 1 year of {name} saying \"building something exciting\".","Comment: \"building what?\""],
+["social","💼","LinkedOut: Profile View","Someone viewed your profile. It was you, from another device.","1 view this decade"],
+["voice","🎙️","Voice Note from Santa","\"Ho ho... hello? Is this thing on? About your gift... *static* ...beta, we need to talk.\"","0:14"],
+["voice","🎙️","Santa, Very Tired","\"I checked the list twice. Then a third time. Who ARE you? *chimney noises*\"","0:09"],
+["voice","🎙️","Santa's Butt Dial","\"...no, Mrs. Claus, the DBE kid gets the potato... wait, is this recording?!\"","0:22"],
+["roast","🌶️","Roast Card: The Presenter","You read the slide word for word and still got lost."],
+["roast","🌶️","Roast Card: The Teammate","Your only contribution was changing the font."],
+["roast","🌶️","Roast Card: The Scholar","You highlight the whole page. That's not studying, that's painting."],
+["lottery","🎟️","Lottery Draw","So close. Truly. Not really.",["12","25","07","19","44"]],
+["lottery","🎰","Jackpot Numbers","You matched all the numbers from last week's draw.",["01","02","03","04","05"]],
+["lottery","🍀","Lucky Ticket","You won a free ticket to lose again.",["13","13","13","13","13"]],
+["won","🎉","YOU WON A PHONE!","...case. For a model discontinued in 2014."],
+["won","🏆","YOU WON A SCHOLARSHIP!","...of ₹11. Payable in coins. Collect from the North Pole."],
+["won","🚗","YOU WON A CAR!","...parking ticket. The car belongs to someone else."]
+];
+const ROASTS=["Your to-do list has a to-do list. Both are ignored.","You study like your phone is the syllabus.","Santa asked for your achievements. The page is still loading.","You're not behind. The calendar is just aggressive.","Your sleep schedule is a random number generator.","You open the course portal just to feel something.","You're the human version of 'will do'.","Your battery and your effort are both in low power mode.","Even autocorrect has given up on your emails.","You call it a side hustle. It's a side.","Your notes are 90% date and heading.","You've been 'almost done' since August.","Your group thinks you're a shared myth.","Rudolph's nose works harder than you.","You schedule breaks from your breaks.","Your confidence should be studied. By someone who studies.","You're proof that Wi-Fi alone can't build a future.","The elves use you as a cautionary tale.","You joined the meeting to leave it on time.","Your idea is like Uber, but nobody comes.","You read 'urgent' and felt nothing.","Your camera is off and so is your brain.","Santa's naughty list has a whole tab for you.","You rehearse replies to messages you never send."];
+const h=(el,html)=>{el.innerHTML=html;return el};
+const q=(el,s)=>el.querySelector(s);
+const GAMES=[
+["🤑","Get Rich Button","A verified method. Verified by nobody.",el=>{h(el,`<button class="btn">Click here to become rich</button><p></p>`);let n=0;const L=["Nice try.","Still nice try.","Rich in persistence only.","Santa is laughing.","Go study."];q(el,"button").onclick=()=>q(el,"p").textContent=L[Math.min(n++,4)]}],
+["🪙","Scratch & Win","Scratch with your finger. Fortune awaits.",el=>{h(el,`<div class="scratch"><span>₹0<small>Better luck never</small></span><canvas width="260" height="120"></canvas></div>`);const c=q(el,"canvas"),x=c.getContext("2d");x.fillStyle="#D8AD58";x.fillRect(0,0,260,120);x.fillStyle="#171717";x.font="700 18px sans-serif";x.textAlign="center";x.fillText("SCRATCH HERE",130,66);let on=false;const s=e=>{const r=c.getBoundingClientRect();x.globalCompositeOperation="destination-out";x.beginPath();x.arc((e.clientX-r.left)*260/r.width,(e.clientY-r.top)*120/r.height,20,0,7);x.fill()};c.onpointerdown=e=>{on=true;s(e)};c.onpointermove=e=>on&&s(e);c.onpointerup=c.onpointercancel=()=>on=false}],
+["🎡","Wheel of Fortune","Six amazing prizes. Allegedly.",el=>{h(el,`<div class="pin">▼</div><div class="wheel">${["Car","Cash","Trip","Try again","Phone","A+"].map((t,i)=>`<b style="transform:rotate(${i*60+30}deg) translateY(-72px)">${t}</b>`).join("")}</div><button class="btn">Spin</button><p></p>`);let turns=0;q(el,"button").onclick=e=>{e.target.disabled=true;turns+=5;q(el,".wheel").style.transform=`rotate(${turns*360+150}deg)`;later(()=>{q(el,"p").textContent="Try again. (It always is.)";e.target.disabled=false},3100)}}],
+["🏃","Catch Your Gift","Just press the button. Simple.",el=>{h(el,`<div class="arena"><button class="btn run">Claim gift</button></div><p></p>`);const b=q(el,".run");let n=0;const move=()=>{n++;b.style.left=Math.random()*55+"%";b.style.top=Math.random()*70+"%";q(el,"p").textContent=`Escaped ${n} time${n>1?"s":""}.`};b.onpointerenter=b.onpointerdown=e=>{e.preventDefault();if(n<12)move()};b.onclick=()=>{if(n>=12)q(el,"p").textContent="You caught it! It was empty."}}],
+["🤖","Verify You Are Human","One quick CAPTCHA before your gift.",el=>{h(el,`<label class="cap"><input type="checkbox"> Are you actually attending classes?</label><p></p>`);q(el,"input").onchange=e=>{q(el,"p").textContent=e.target.checked?"❌ Lie detected. Access denied.":"✅ Honesty verified. Still no gift.";}}],
+["🎁","Gift-ception","A gift inside a gift inside a...",el=>{let n=0;const draw=()=>{h(el,n<6?`<button class="nest" style="font-size:${110-n*14}px" aria-label="Open box">🎁</button><p>Layer ${n+1}. Tap to open.</p>`:`<p class="big">🫥 The final box is empty.</p>`);const b=q(el,"button");if(b)b.onclick=()=>{n++;draw()}};draw()}],
+["⏱️","Almost There","Your real gift unlocks when this hits zero.",el=>{let n=10,r=0;h(el,`<p class="big">10</p><p></p>`);const[a,b]=el.querySelectorAll("p");every(()=>{if(--n<0){n=10;b.textContent=`Reset ${++r}x. Santa says "oops".`}a.textContent=n},800)}],
+["🧪","Personality Test","Three questions. Deep science.",el=>{const Q=[["Pick a drink",["Coffee","Chai"]],["Due tomorrow?",["Start now","Sleep"]],["Dream job",["Founder","Consultant"]]];let i=0;const next=()=>{if(i>=3){h(el,`<p class="big">Result: BROKE 💸</p><p>Accuracy: 100%.</p>`);return}h(el,`<p><b>${Q[i][0]}</b></p>${Q[i][1].map(o=>`<button class="btn alt">${o}</button>`).join("")}`);el.querySelectorAll("button").forEach(b=>b.onclick=()=>{i++;next()})};next()}],
+["📥","Catch the Assignments","Tap falling assignments for 15 seconds.",el=>{h(el,`<button class="btn">Start</button><p></p>`);q(el,"button").onclick=()=>{let s=0,t=15;h(el,`<p></p><div class="arena tall"></div>`);const p=q(el,"p"),a=q(el,".arena");const up=()=>p.textContent=`Caught: ${s} · ${t}s`;up();const sp=every(()=>{const b=document.createElement("button");b.className="drop";b.textContent="📝";b.style.left=Math.random()*82+"%";b.onpointerdown=()=>{s++;up();b.remove()};b.onanimationend=()=>b.remove();a.appendChild(b)},550);const tm=every(()=>{t--;up();if(t<=0){clearInterval(sp);clearInterval(tm);a.innerHTML="";p.textContent=`You caught ${s}. Reward: ${s} more assignments.`}},1000)}}],
+["🤔","Are You Sure?","Open the gift. If you're sure.",el=>{const L=["Open it","Are you sure?","Really sure?","Like, sure sure?","Parents know?","Final answer?"];let i=0;h(el,`<button class="btn">${L[0]}</button>`);q(el,"button").onclick=e=>{if(++i<6)e.target.textContent=L[i];else h(el,`<p class="big">You got: a sixth question. Sure?</p>`)}}],
+["⬇️","Download Your Gift","gift_final_REAL.zip",el=>{h(el,`<div class="prog"><u></u></div><p></p>`);let n=0;every(()=>{if(n<99)n+=3;q(el,"u").style.width=n+"%";q(el,"p").textContent=n<99?n+"%":"99%... estimated time left: 4 years."},120)}],
+["💪","Motivation Charger","Tap fast to fill your motivation.",el=>{h(el,`<div class="prog"><u></u></div><button class="btn">TAP</button><p>It leaks. Obviously.</p>`);let n=0;const set=()=>q(el,"u").style.width=n+"%";q(el,"button").onclick=()=>{n=Math.min(92,n+9);set();if(n>=92)q(el,"p").textContent="92%! ...and it's Monday again."};every(()=>{n=Math.max(0,n-3);set()},150)}],
+["📵","Unsubscribe From Deadlines","Just untick the box.",el=>{h(el,`<label class="cap"><input type="checkbox" checked> Send me deadlines</label><p></p>`);let n=0;const c=q(el,"input");c.onchange=()=>{if(!c.checked)later(()=>{c.checked=true;q(el,"p").textContent=`Re-subscribed (${++n}). Now with extra deadlines.`},500)}}],
+["🎲","Pick a Box","One of these has a real gift.",el=>{h(el,`<div class="three"><button>🎁</button><button>🎁</button><button>🎁</button></div><p></p>`);const bs=el.querySelectorAll("button");bs.forEach(b=>b.onclick=()=>{b.textContent="🧦";q(el,"p").textContent="Old sock. The real gift was in... also sock.";later(()=>bs.forEach(o=>o.textContent="🧦"),700);bs.forEach(o=>o.disabled=true)})}],
+["🤐","Proctored Gift","Don't touch the screen for 8 seconds.",el=>{h(el,`<button class="btn">Start exam</button><p></p>`);q(el,"button").onclick=()=>{let n=8;h(el,`<div class="arena"><p class="big">8</p></div>`);const a=q(el,".arena"),p=q(el,"p");const t=every(()=>{p.textContent=--n;if(n<=0){clearInterval(t);p.textContent="Passed. Gift: another exam."}},1000);a.onpointerdown=()=>{if(n>0){clearInterval(t);p.textContent="🚨 Suspicious activity!"}}}}],
+["🎚️","Choose Your CGPA","Santa will grant any CGPA you pick.",el=>{h(el,`<input type="range" min="0" max="10" step="0.1" value="5" aria-label="CGPA"><p class="big">5.0</p><p></p>`);const r=q(el,"input"),[a,b]=el.querySelectorAll("p");r.oninput=()=>a.textContent=(+r.value).toFixed(1);r.onchange=()=>later(()=>{r.value=5;a.textContent="5.0";b.textContent="Request denied. Santa isn't the exam office."},600)}],
+["🃏","Match the Pair","Find two matching cards to win.",el=>{const E=["🎁","🎄","⛄","🦌","🔔","🍪"];h(el,`<div class="grid">${E.map(()=>"<button>❔</button>").join("")}</div><p></p>`);let open=[],n=0;const bs=el.querySelectorAll(".grid button");bs.forEach((b,i)=>b.onclick=()=>{if(open.length>1||open.includes(i))return;open.push(i);b.textContent=E[i];if(open.length===2)later(()=>{open.forEach(j=>bs[j].textContent="❔");open=[];q(el,"p").textContent=`${++n} misses. Fun fact: there are no pairs.`},700)})}],
+["📤","Submit Before 11:59","Upload your assignment. Good luck.",el=>{h(el,`<button class="btn">Submit assignment</button><p></p>`);const L=["Uploading...","Server busy. Retry.","File too large (2 KB).","Session expired.","Submitted! To the wrong course."];let n=0;q(el,"button").onclick=()=>{q(el,"p").textContent=L[n];n=(n+1)%L.length}}],
+["👥","Group Project Assigner","Fairly divide the work among four.",el=>{h(el,`<button class="btn">Divide work</button><ul class="list"></ul>`);q(el,"button").onclick=()=>{q(el,"ul").innerHTML=["Research: You","Slides: You","Presentation: You","Taking credit: The other three"].map(t=>`<li>${t}</li>`).join("")}}],
+["🎱","Ask Santa Anything","Think of a question, then tap.",el=>{h(el,`<button class="btn">Ask Santa</button><p class="big"></p>`);const L=["No.","Ask after exams.","lol","Signs point to backlog.","Santa is typing...","Beta, be realistic."];q(el,"button").onclick=()=>q(el,"p").textContent=L[Math.random()*L.length|0]}]
+];
+const $=s=>document.querySelector(s);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const GIFTS=[];
+for(const c in RAW)RAW[c].trim().split("\n").forEach((l,i)=>{const[e,t,d]=l.split("|");GIFTS.push({id:c+String(i+1).padStart(2,"0"),cat:c,e,t,d,f:c==="K"?"cert":c==="J"?"predict":"basic"})});
+GAMES.forEach((g,i)=>GIFTS.push({id:"I"+String(i+1).padStart(2,"0"),cat:"I",e:g[0],t:g[1],d:g[2],f:"game",play:g[3]}));
+SPECIAL.forEach((s,i)=>GIFTS.push({id:"S"+String(i+1).padStart(2,"0"),cat:{bank:"C",offer:"F",cert:"K",report:"J",predict:"J",delivery:"D",ad:"C",valuation:"G",social:"F",voice:"L",roast:"B",lottery:"H",won:"L"}[s[0]],f:s[0],e:s[1],t:s[2],d:s[3],x:s[4]}));
+const BY=Object.fromEntries(GIFTS.map(g=>[g.id,g]));
+
+/* random: Fisher-Yates deck, no repeats until all seen */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let state=store.get("dbeSanta")||{seen:[],last:null};
+state.seen=state.seen.filter(id=>BY[id]);
+let deck=shuffle(GIFTS.map(g=>g.id).filter(id=>!state.seen.includes(id)));
+function draw(){
+  if(!deck.length){state.seen=[];deck=shuffle(GIFTS.map(g=>g.id))}
+  if(state.last===null){ /* first ever gift is a guaranteed banger */
+    const first=shuffle(["S37","S38","S39","L10","F01","A04","C02"])[0];
+    deck.splice(deck.indexOf(first),1);deck.push(first)}
+  if(deck.length>1&&deck[deck.length-1]===state.last)[deck[0],deck[deck.length-1]]=[deck[deck.length-1],deck[0]];
+  const id=deck.pop();state.last=id;state.seen.push(id);store.set("dbeSanta",state);return BY[id];
+}
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const who=()=>($("#name").value.trim()||"DBE Legend");
+const fill=s=>esc(s.replace(/\{name\}/g,who()));
+const rows=x=>`<dl class="rows">${x.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl>`;
+function body(g){
+  const t=`<h2>${fill(g.t)}</h2>`,d=`<p class="desc">${fill(g.d)}</p>`,e=`<div class="emoji" aria-hidden="true">${g.e}</div>`,stamp=`<span class="fake">PARODY · NOT REAL</span>`;
+  switch(g.f){
+    case"bank":return`${e}<small>North Pole Co-op Bank</small>${t}${d}${rows(g.x)}${stamp}`;
+    case"offer":return`<div class="letter">${e}${t}<p>Dear ${esc(who())},</p>${d}${rows(g.x)}<p class="sign">Warmly (not really),<br>HR Elf</p></div>${stamp}`;
+    case"cert":return`<div class="cert">${e}<small>Certificate of Questionable Honour</small>${t}<p class="to">presented to <b>${esc(who())}</b></p>${d}<div class="seal">★</div></div>`;
+    case"report":return`${e}${t}${d}${g.x.map(r=>`<div class="bar"><span>${r[0]}</span><b>${r[1]}%</b><i><u style="width:${r[1]}%"></u></i></div>`).join("")}`;
+    case"predict":return`${e}${t}${d}`;
+    case"delivery":return`${e}<small>SleighMart delivery update</small>${t}${d}<ol class="track">${g.x.map(s=>`<li class="${s[1]?"on":""}">${s[0]}</li>`).join("")}</ol>`;
+    case"ad":return`<div class="ad"><small>THE NORTH POLE COLLECTION</small>${e}${t}${d}<div class="price">${g.x}</div><small>Limited to people with money. So, not you.</small></div>`;
+    case"valuation":return`${e}${t}${d}${rows(g.x)}`;
+    case"social":return`<div class="post"><div class="av">🎅</div><div><b>${esc(who())}</b><br><small>Aspiring Aspirant</small></div></div>${t}${d}<p class="react">👍 👏 🤨 ${esc(g.x)}</p>${stamp}`;
+    case"voice":return`${e}${t}<div class="wave">▶ ${Array.from({length:22},(_,i)=>`<i style="animation-delay:${i*.07}s"></i>`).join("")} <small>${g.x}</small></div>${d}`;
+    case"roast":return`<div class="roastc">${e}${t}${d}</div>`;
+    case"lottery":return`${e}${t}<div class="balls">${g.x.map((n,i)=>`<b style="animation-delay:${.3+i*.25}s">${n}</b>`).join("")}</div>${d}<p><b>Prize: ₹0</b></p>`;
+    case"won":return`<div class="won">${e}${t}<p class="twist">${fill(g.d)}</p></div>`;
+    case"game":return`${e}${t}${d}<div id="game"></div>`;
+    default:return`${e}${t}${d}`;
+  }
+}
+let current=null,timers=[];
+window.every=(fn,ms)=>{const i=setInterval(fn,ms);timers.push(i);return i};
+window.later=(fn,ms)=>{const i=setTimeout(fn,ms);timers.push(i);return i};
+function stopGame(){timers.forEach(i=>{clearInterval(i);clearTimeout(i)});timers=[]}
+function show(v){["home","loading","result"].forEach(id=>$("#"+id).hidden=id!==v);scrollTo(0,0)}
+const ANIM={basic:["pop","flip","rise","spin"],cert:["stamp"],offer:["rise"],won:["pop"],roast:["shake"],delivery:["slide"],social:["slide"]};
+function reveal(g){
+  stopGame();current=g;show("result");
+  const c=$("#card"),a=ANIM[g.f]||ANIM.basic;
+  c.className="card f-"+g.f;void c.offsetWidth;c.classList.add(a[Math.floor(Math.random()*a.length)]);
+  $("#cat").textContent=CATS[g.cat]+" · #"+g.id;
+  $("#inner").innerHTML=body(g);
+  if(g.play)g.play($("#game"));
+  $("#count").textContent=`${state.seen.length} of ${GIFTS.length} disappointments collected`;
+  $("#roast").textContent="";$("#verdict").textContent="";$("#note").textContent="";
+  document.querySelectorAll("#rate button").forEach(b=>b.classList.remove("sel"));
+  confetti();
+}
+let busy=false;
+const MSG=["Finding your gift...","Contacting Santa...","Checking your academic performance...","Verifying your attendance...","Calculating your worth...","Santa has left the chat..."];
+function open_(full){
+  if(busy)return;busy=true;stopGame();
+  const btns=["#open","#again"].map($);btns.forEach(b=>b.disabled=true);
+  const done=()=>{reveal(draw());btns.forEach(b=>b.disabled=false);busy=false};
+  const load=()=>{show("loading");let i=0;const step=full?620:300,list=full?MSG:shuffle([...MSG]).slice(0,3);
+    const tick=()=>{if(i<list.length){$("#msg").textContent=list[i];$("#prog").style.width=(++i/list.length*100)+"%";setTimeout(tick,step)}else done()};tick()};
+  if(full){$("#box").classList.add("opening");setTimeout(()=>{$("#box").classList.remove("opening");load()},900)}else load();
+}
+
+/* confetti */
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=$("#fx"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const col=["#B5121B","#174D35","#D8AD58","#fff"];
+  const p=Array.from({length:110},()=>({x:innerWidth/2,y:innerHeight*.4,vx:(Math.random()-.5)*13,vy:-Math.random()*13-2,s:4+Math.random()*6,c:col[Math.random()*4|0],r:Math.random()*6}));
+  let n=0;(function f(){x.clearRect(0,0,c.width,c.height);p.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.33;q.r+=.2;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/4,q.s,q.s/2);x.restore()});if(++n<120)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();
+}
+
+/* sharing */
+const SHARE="I opened my BBA DBE Secret Santa gift and I genuinely regret it. 🎁😂 Try yours!";
+const url=()=>window.SITE_URL||location.href.split("#")[0];
+async function copy(text,ok){
+  try{await navigator.clipboard.writeText(text);$("#note").textContent=ok}
+  catch(e){$("#note").innerHTML=`Press and hold to copy:<textarea readonly rows="4">${esc(text)}</textarea>`}
+}
+async function share(text){
+  const full=text+"\n"+url();
+  if(navigator.share){try{await navigator.share({title:"BBA DBE Secret Santa",text,url:url()});return}catch(e){if(e.name==="AbortError")return}}
+  copy(full,"Copied! Paste it anywhere and spread the regret.");
+}
+/* story-sized image of the result */
+function wrap(x,text,cx,y,w,lh){let line="";for(const word of text.split(" ")){const t=line?line+" "+word:word;if(x.measureText(t).width>w&&line){x.fillText(line,cx,y);y+=lh;line=word}else line=t}x.fillText(line,cx,y);return y+lh}
+function image(){
+  const g=current,c=document.createElement("canvas");c.width=1080;c.height=1920;const x=c.getContext("2d");
+  x.fillStyle="#B5121B";x.fillRect(0,0,1080,1920);
+  x.fillStyle="#fff";for(let i=0;i<90;i++){x.globalAlpha=.15+Math.random()*.4;x.beginPath();x.arc(Math.random()*1080,Math.random()*1920,2+Math.random()*6,0,7);x.fill()}x.globalAlpha=1;
+  x.fillStyle="#FAF8F3";x.beginPath();x.roundRect?x.roundRect(70,250,940,1370,48):x.rect(70,250,940,1370);x.fill();
+  x.textAlign="center";x.fillStyle="#FAF8F3";x.font="700 44px sans-serif";x.fillText("BBA DBE × SECRET SANTA",540,170);
+  x.fillStyle="#174D35";x.font="700 38px sans-serif";x.fillText("🎁 MY SECRET SANTA GIFT",540,360);
+  x.font="220px serif";x.fillStyle="#171717";x.fillText(g.e,540,650);
+  x.font="700 76px serif";let y=wrap(x,g.t.replace(/\{name\}/g,who()),540,800,820,90);
+  x.font="44px sans-serif";y=wrap(x,g.d.replace(/\{name\}/g,who()),540,y+40,800,64);
+  if(Array.isArray(g.x)){x.font="38px sans-serif";g.x.slice(0,4).forEach(r=>{y+=58;x.fillText(Array.isArray(r)?(g.f==="delivery"?(r[1]?"✔ ":"✖ ")+r[0]:r[0]+": "+r[1]+(g.f==="report"?"%":"")):r,540,Math.min(y,1480))})}
+  else if(g.x){x.font="700 44px sans-serif";x.fillText(g.x,540,Math.min(y+60,1480))}
+  x.font="italic 36px serif";x.fillStyle="#B5121B";x.fillText("Santa really thought you deserved this.",540,1560);
+  x.fillStyle="#FAF8F3";x.font="700 46px sans-serif";x.fillText("Open yours. Regret it with me. 🎄",540,1730);
+  $("#shot").src=c.toDataURL("image/png");$("#modal").hidden=false;
+}
+
+/* wiring */
+$("#open").onclick=()=>open_(true);
+$("#again").onclick=()=>open_(false);
+$("#back").onclick=()=>{stopGame();show("home")};
+$("#share").onclick=()=>share(SHARE);
+$("#friend").onclick=()=>share("I got you a Secret Santa gift. No refunds. 🎁");
+$("#wa").onclick=e=>{e.currentTarget.href="https://wa.me/?text="+encodeURIComponent(SHARE+" "+url())};
+$("#save").onclick=image;
+$("#close").onclick=()=>$("#modal").hidden=true;
+let lastRoast=-1;
+$("#roastbtn").onclick=()=>{let i;do{i=Math.random()*ROASTS.length|0}while(i===lastRoast);lastRoast=i;$("#roast").textContent="🎅 "+ROASTS[i]};
+const VERD=["Barely a scratch. Open another.","Mild damage. Santa can do better.","Solid troll. Screenshot it.","Trust issues: activated.","Total emotional damage. Santa is proud."];
+document.querySelectorAll("#rate button").forEach((b,i)=>b.onclick=()=>{document.querySelectorAll("#rate button").forEach((o,j)=>o.classList.toggle("sel",j<=i));$("#verdict").textContent=VERD[i]});
+$("#name").value=store.get("dbeName")||"";
+$("#name").oninput=e=>store.set("dbeName",e.target.value);
+function countdown(){
+  const n=new Date(),m=n.getMonth(),day=n.getDate();
+  if(m===11&&day>=25){$("#cd").innerHTML="<p>🎄 It's Christmas. Your disappointment is right on time.</p>";return}
+  let s=Math.max(0,(new Date(n.getFullYear(),11,25)-n)/1000|0);
+  const v=[[s/86400|0,"days"],[s%86400/3600|0,"hrs"],[s%3600/60|0,"min"],[s%60,"sec"]];
+  $("#cd").innerHTML=v.map(a=>`<span><b>${String(a[0]).padStart(2,"0")}</b>${a[1]}</span>`).join("");
+}
+countdown();setInterval(countdown,1000);
+for(let i=0;i<28;i++){const f=document.createElement("i");f.textContent="❄";f.style.cssText=`left:${Math.random()*100}%;font-size:${8+Math.random()*12}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*15}s`;$("#snow").appendChild(f)}
+$("#lights").innerHTML="<i></i>".repeat(16);
+
+</script>
+</body>
+</html>
